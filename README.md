@@ -1,169 +1,98 @@
 # Zuegg Prefe BI Explorer
 
-A data visualization and analytics dashboard for exploring Zuegg product distribution across retail stores.
+An interactive business-intelligence dashboard for exploring where Zuegg products are sold, at what price, and across which retail chains. Built with React 19, Vite, Leaflet and Recharts, entirely client-side from two CSV datasets.
 
+[![Live demo](https://img.shields.io/badge/live-zuegg--prefe--app.pages.dev-2ea44f)](https://zuegg-prefe-app.pages.dev/)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Leaflet](https://img.shields.io/badge/Leaflet-map-199900?logo=leaflet&logoColor=white)
+![License](https://img.shields.io/github/license/Syf-Almjd/zuegg-prefe-app)
+![Last commit](https://img.shields.io/github/last-commit/Syf-Almjd/zuegg-prefe-app)
 
-## Overview
+## What it does
 
-Zuegg Store Explorer is an interactive web application that provides insights into Zuegg product distribution, pricing, and store analytics. The application allows users to:
-
-- Visualize store locations on an interactive map
-- Analyze store distribution by retail chains and groups
-- Search for specific products and view their pricing across different stores
-- Compare product pricing and promotional data
+The app loads a store list (about 1,470 stores) and a product price list (about 43,000 rows) bundled in `src/assets/`, parses them in the browser and offers three views: a store map, retail-chain analytics and a product search with price statistics. There is no backend.
 
 ## Features
 
-### 🗺️ Store Map
+- **Store map:** interactive Leaflet map of all store locations with popups. When a product is selected, only stores carrying it are shown, with markers colour-coded from green (lower price) to red (higher price).
+- **Analytics:** bar charts of store counts by retail chain (`insegna`) and by parent group (`gruppo`), with tooltips and summary figures.
+- **Product search:** autocomplete over all products, with average price, min-max range, number of stores carrying the product and promotion statistics.
+- **Landing page and dashboard shell:** animated welcome screen (Framer Motion) leading into a responsive dashboard.
 
-- Interactive map showing all store locations
-- Color-coded markers based on product pricing
-- Detailed store information in popups
-- Filtering stores by selected product
+## Tech stack
 
-### 📊 Analytics Dashboard
+| Layer | Technology |
+| --- | --- |
+| Framework / build | React 19, Vite 6 |
+| Map | Leaflet, React Leaflet |
+| Charts | Recharts |
+| UI | Ant Design (map modal, search), Radix UI / shadcn-style components, lucide-react |
+| Styling / motion | Tailwind CSS 4, Framer Motion |
+| Data | PapaParse dependency installed; CSVs are parsed with the custom helpers in `src/lib/dataUtils.js` |
 
-- Store distribution by retail chain (Insegna)
-- Store distribution by parent company (Gruppo)
-- Key insights and statistics
-- Interactive charts with tooltips
+## Architecture
 
-### 🔍 Product Search
-
-- Search functionality for all Zuegg products
-- Detailed product pricing analysis
-- Price range and average price calculations
-- Promotion tracking and statistics
-
-## Technologies Used
-
-- **Frontend Framework**: React 19
-- **Build Tool**: Vite
-- **Mapping**: Leaflet & React Leaflet
-- **Charts**: Recharts
-- **UI Components**: 
-  - Radix UI primitives
-  - Ant Design components
-- **Styling**: Tailwind CSS
-- **Animations**: Framer Motion
-- **Data Processing**: Custom CSV parsing utilities
-
-## Installation
-
-### Prerequisites
-
-- Node.js (v18 or higher)
-- pnpm (v10.4.1 or higher)
-
-### Setup
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Syf-Almjd/zuegg-prefe-app
-   cd zuegg-prefe-app
-   ```
-
-2. Install dependencies:
-   ```bash
-   pnpm install
-   ```
-
-3. Start the development server:
-   ```bash
-   pnpm dev
-   ```
-
-4. Open your browser and navigate to:
-   ```
-   http://localhost:5173
-   ```
-
-## Usage
-
-### Store Map
-
-The Store Map view displays all store locations on an interactive map. When a product is selected, the map will show only stores that carry that product, with markers color-coded based on pricing (green for lower prices, red for higher prices).
-
-### Analytics
-
-The Analytics view provides insights into store distribution across different retail chains and parent companies. Interactive charts show the number of stores by Insegna and Gruppo.
-
-### Product Search
-
-The Product Search view allows you to search for specific Zuegg products and view detailed pricing information, including:
-
-- Average price across all stores
-- Price range (min to max)
-- Number of stores carrying the product
-- Promotion statistics
-
-## Project Structure
-
-zuegg-prefe-app/
-├── public/
-│   ├── index.html
-│   └── logo.svg
-├── src/
-│   ├── assets/
-│   │   ├── zuegg_logo.png
-│   │   └── ...
-│   ├── components/
-│   │   ├── dashboard/
-│   │   │   └── Dashboard.jsx
-│   │   ├── landing/
-│   │   │   └── WelcomePage.jsx
-│   │   ├── map/
-│   │   │   └── StoreMap.jsx
-│   │   ├── charts/
-│   │   │   └── StoreCountCharts.jsx
-│   │   ├── search/
-│   │   │   └── ProductSearch.jsx
-│   │   └── ...
-│   ├── contexts/
-│   │   └── AppContext.jsx
-│   ├── hooks/
-│   │   └── use-mobile.js
-│   ├── lib/
-│   │   ├── dataUtils.js
-│   │   └── utils.js
-│   ├── App.jsx
-│   └── main.jsx
-├── dist/
-│   ├── index.html
-│   └── ...
-├── package.json
-└── README.md
-
-## Data Sources
-
-The application uses two main data sources:
-
-1. **storesvisible.csv**: Contains store information including:
-   - Store ID
-   - Address (city, street, province)
-   - Geographic coordinates (latitude, longitude)
-   - Store metadata (insegna, gruppo, centrale)
-
-2. **zueggproducts.csv**: Contains product information including:
-   - Store ID
-   - Product name and brand
-   - Base price
-   - Promotional price (if available)
-
-## Development
-
-### Building for Production
-
-```bash
-pnpm build
+```mermaid
+flowchart LR
+    S[("storesvisible.csv")] --> DU["lib/dataUtils.js (parse and aggregate)"]
+    P[("zueggproducts.csv")] --> DU
+    DU --> Ctx["AppContext (stores, products)"]
+    Ctx --> Dash["Dashboard"]
+    Dash --> Map["StoreMap (Leaflet)"]
+    Dash --> Charts["StoreCountCharts (Recharts)"]
+    Dash --> Search["ProductSearch (Ant Design)"]
+    Search -->|"selected product"| Map
 ```
 
-### Preview Production Build
+## Project structure
+
+```
+src/
+  assets/            storesvisible.csv, zueggproducts.csv, logo
+  components/
+    landing/         WelcomePage
+    dashboard/       Dashboard (navigation and views)
+    map/             StoreMap
+    charts/          StoreCountCharts
+    search/          ProductSearch
+    ui/              shadcn-style primitives
+  contexts/          AppContext (shared data and state)
+  lib/               dataUtils.js (CSV parsing, grouping, price stats), utils.js
+  App.jsx, main.jsx
+```
+
+## Data
+
+| File | Contents |
+| --- | --- |
+| `src/assets/storesvisible.csv` | store id, address (city, street, province, postal code), latitude / longitude, services, centrale, gruppo, orgcedi, insegna |
+| `src/assets/zueggproducts.csv` | store id, base price and promo price (in cents), product name, brand |
+
+The data files are inputs to the exercise and are not covered by this repository's license.
+
+## Getting started
+
+Prerequisites: Node.js 18+ and pnpm (see `packageManager` in `package.json`).
 
 ```bash
-pnpm preview
+git clone https://github.com/Syf-Almjd/zuegg-prefe-app
+cd zuegg-prefe-app
+pnpm install
+pnpm dev          # http://localhost:5173
 ```
+
+Other scripts: `pnpm build`, `pnpm preview`, `pnpm lint`.
+
+## Status
+
+Completed analytics exercise (package name `prefe-bi-task`). The repository also contains a committed `dist/` build output.
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+MIT for the source code, see [LICENSE](LICENSE).
+
+## Author
+
+**Saif Almajd** - [github.com/Syf-Almjd](https://github.com/Syf-Almjd)
